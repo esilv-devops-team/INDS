@@ -1,7 +1,9 @@
 # Inline gateway setup (INDS-36)
 
-Status: preparation only; not yet validated on the Pi. Apply on a development
-network with local console access. This procedure changes the Pi's networking.
+Status: basic forwarding and reboot validated on 2026-11-10; performance and
+long-term stability pending. See [hardware record](hardware-record.md). Apply on a
+development network with independently verified management/recovery access.
+This procedure changes the Pi's networking.
 
 ## Topology and equipment
 
@@ -11,8 +13,10 @@ Customer -> Guest Wi-Fi AP -> Pi Ethernet bridge -> Router -> Internet
 ```
 
 Use a Raspberry Pi 4, suitable power supply, Raspberry Pi OS with NetworkManager,
-a USB 3.0 Gigabit Ethernet adapter, a separate AP operating in bridge/AP mode,
+a compatible USB Ethernet adapter, a separate AP operating in bridge/AP mode,
 and two Ethernet cables. Confirm the adapter is supported by the installed OS.
+The current adapter failed on USB 3.0 and was tested successfully only in a black
+USB 2.0 port; see the hardware record before changing ports.
 Use the AP's documented LAN/uplink port for AP mode, not an active NAT router mode.
 
 For this first milestone, use one untagged guest network. Tagged VLAN trunks,
@@ -22,8 +26,9 @@ bypass INDS and could form a network loop.
 
 The Pi uses a transparent Layer 2 bridge. The existing router supplies client
 DHCP, DNS configuration, and the default gateway. Do not enable a Pi DHCP server
-or NAT. The bridge requests its own management address through DHCP; reserve that
-address on the router after setup. DHCP availability is not a forwarding dependency.
+or NAT. The tested bridge has IPv4/IPv6 host configuration disabled; Wi-Fi provides
+management through DHCP separately. Transit traffic still crosses the bridge.
+A different site requires its own tested management access plan.
 
 ## Inspect before changing anything
 
@@ -67,11 +72,15 @@ Check local `nmcli` help/version first; older versions may expose the equivalent
    ports using `sudo nmcli connection modify uuid <UUID> connection.autoconnect no`.
    Preserve the profiles and original values for recovery. Never disable an
    unrelated management profile.
-4. With local console access, activate the bridge and both port profiles.
+4. With verified management access, activate the router port (which starts its
+   bridge), then the AP port. For remote changes, schedule a best-effort rollback
+   before activation, for example `sudo systemd-run --unit=inds-bridge-rollback
+   --on-active=5m /usr/bin/nmcli connection down inds-bridge` on one command line.
+   Stop the timer after successful testing; it cannot recover a kernel hang.
    Activation replaces the previous connections on those ports.
 5. Wire router -> router-facing Pi port and AP -> AP-facing Pi port. Ensure the
    AP has no alternative uplink. Allow STP convergence before testing.
-6. Check bridge membership and management addressing, then run the client checks
+6. Check bridge membership and separate Wi-Fi management addressing, then run the client checks
    in [verification](verification.md). An internet test from the Pi alone does
    not prove forwarding between ports.
 7. Only after these checks succeed, enable autoconnect on all three profiles using
@@ -99,3 +108,5 @@ confirming they are the profiles created by this procedure.
 - [Raspberry Pi networking configuration](https://www.raspberrypi.com/documentation/computers/configuration.html)
 - [NetworkManager nmcli reference](https://networkmanager.pages.freedesktop.org/NetworkManager/NetworkManager/nmcli.html)
 - [NetworkManager connection settings](https://networkmanager.pages.freedesktop.org/NetworkManager/NetworkManager/nm-settings-nmcli.html)
+
+For safe storage and reuse, see [shutdown and reconnect](shutdown-reconnect.md).

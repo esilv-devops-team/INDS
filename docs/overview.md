@@ -51,10 +51,11 @@ Local data lives in `data/`; Python regenerates `__pycache__` automatically.
 randomized-MAC detection, severity classification, port scan rule, device/incident
 models plus the complete approved relational schema, migrations, tests, and React starter.
 
-**Prepared, not hardware-validated:** inline bridge template, setup/recovery guide,
-and forwarding/performance verification checklist in `gateway/` and `docs/gateway/`.
+**Hardware-tested, 2026-11-10:** inline bridge forwarding, phone internet access,
+and reboot recovery on USB 2.0. See [hardware record](gateway/hardware-record.md).
+USB 3.0 failed; performance and longer stability testing remain pending.
 
-**Planned:** deployed gateway, discovery, continuous monitoring, DeepSeek integration,
+**Planned:** application deployment, discovery, continuous monitoring, DeepSeek integration,
 incident workflow, response enforcement, and dashboard controls.
 
 The target is one Pi and one protected network; no networks table is needed.

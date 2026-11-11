@@ -15,8 +15,10 @@ dashboard, DeepSeek-assisted analysis, and authorized gateway responses.
 
 Start with [gateway organization](gateway/README.md), then the
 [setup guide](docs/gateway/setup.md) and [verification checklist](docs/gateway/verification.md).
-Templates are prepared for the inline AP → Pi → router topology; hardware validation
-is still pending. Forwarding does not depend on the INDS application.
+Basic inline forwarding and reboot recovery were tested on the Pi; see the
+[hardware record](docs/gateway/hardware-record.md) and
+[shutdown/reconnection guide](docs/gateway/shutdown-reconnect.md). Performance and
+long-term stability remain pending. Forwarding does not depend on the application.
 
 ## Development
 

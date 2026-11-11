@@ -1,8 +1,10 @@
 # Gateway verification (INDS-36)
 
-Status: not run on hardware. Record date, commit, OS, adapter, NetworkManager
-version, wiring, client, and results in ignored `gateway/local/`. Commit only a
-sanitized acceptance summary. Do not record customer traffic or credentials.
+Status: basic forwarding, phone browsing, and reboot recovery passed on
+2026-11-10; see [hardware record](hardware-record.md) for evidence and limitations.
+Performance measurements, IPv6, long-duration load, and future runtime service
+tests remain pending. Keep raw machine-specific evidence in ignored
+`gateway/local/`; commit only sanitized summaries without credentials.
 
 ## Forwarding acceptance
 
@@ -12,7 +14,7 @@ sanitized acceptance summary. Do not record customer traffic or credentials.
 | Bridge membership | `bridge link show` lists both intended ports on `br-inds` |
 | Client addressing | A newly connected guest receives router-issued DHCP settings |
 | Client connectivity | Client reaches router, resolves a hostname, and opens HTTPS sites |
-| Management | Pi is reachable at its recorded bridge management address |
+| Management | Pi is reachable through its separate Wi-Fi management connection |
 | IPv6, if supplied upstream | Client IPv6 connectivity survives insertion of the bridge |
 | Application absent/stopped | Client connectivity works with backend/detection not running |
 | Application failure | When a detection service exists, deliberately terminate it and repeat client checks |
