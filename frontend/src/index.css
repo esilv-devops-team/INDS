@@ -336,6 +336,10 @@ input {
   padding: 7px 10px;
 }
 
+.packet-box.device-live-box {
+  height: 300px;
+}
+
 .device-metrics .stat-card {
   background: var(--panel-light);
 }

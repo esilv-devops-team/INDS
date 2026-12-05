@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { axisProps, colors, tooltipProps } from '../chartTheme'
+import DeviceLive from '../components/DeviceLive'
 import SeverityBadge from '../components/SeverityBadge'
 import StatCard from '../components/StatCard'
 import { formatBytes, formatRate, formatTime, readable, timeAgo, toDate, wasRecentlySeen } from '../format'
@@ -145,6 +146,8 @@ function Investigation({ deviceId }) {
           ))}
         </dl>
       </section>
+
+      <DeviceLive mac={device.mac_address} />
 
       <section className="panel">
         <div className="device-section-head">

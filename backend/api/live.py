@@ -1,4 +1,5 @@
 from datetime import UTC
+from time import time
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
@@ -59,13 +60,14 @@ def live_status(session):
 @router.get("")
 def live_packets(
     after: int = Query(0, ge=0),
+    mac: str | None = Query(None, max_length=17),
     session: Session = Depends(get_session),
     admin: Administrator = Depends(get_current_admin),
 ):
     run, status = live_status(session)
     if status["mode"] == "watch":
         watch.touch()
-    packets, last = feed.since(after)
+    packets, last = feed.since(after, mac)
     sources = incident_sources(session, run) if run is not None else {}
     blocks = active_blocks(session)
     for packet in packets:
@@ -76,7 +78,7 @@ def live_packets(
         packet["incident_id"] = sources.get(packet["source_mac"])
         applied = blocks.get(packet["source_mac"])
         packet["dropped"] = applied is not None and packet["time"] >= applied
-    return {**status, "last": last, "packets": packets, "rates": feed.rates()}
+    return {**status, "now": time(), "last": last, "packets": packets, "rates": feed.rates()}
 
 
 @router.post("/watch")
