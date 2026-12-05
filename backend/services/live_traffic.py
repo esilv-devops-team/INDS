@@ -63,9 +63,12 @@ class LiveFeed:
             for old in [old for old in self.counts if old <= second - RATE_SECONDS]:
                 del self.counts[old]
 
-    def since(self, number):
+    def since(self, number, mac=None):
         with self.lock:
             newer = [dict(packet) for packet in self.packets if packet["number"] > number]
+            if mac:
+                mac = mac.upper()
+                newer = [packet for packet in newer if mac in (packet["source_mac"], packet["destination_mac"])]
             return newer[-MAX_PER_POLL:], self.last_number
 
     def rates(self, now=None):

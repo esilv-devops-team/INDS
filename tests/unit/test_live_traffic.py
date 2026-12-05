@@ -55,6 +55,19 @@ def test_feed_keeps_the_last_packets():
     assert feed.since(0) == ([], 0)
 
 
+def test_feed_filters_by_device():
+    feed = LiveFeed()
+    feed.add(packet(source_mac="02:00:00:00:00:aa"), "protect")
+    feed.add(packet(source_mac="02:00:00:00:00:bb"), "protect")
+    feed.add(packet(source_mac="02:00:00:00:00:cc", destination_mac="02:00:00:00:00:aa"), "protect")
+
+    numbers = [item["number"] for item in feed.since(0, "02:00:00:00:00:AA")[0]]
+    assert numbers == [1, 3]
+    assert [item["number"] for item in feed.since(0, "02:00:00:00:00:bb")[0]] == [2]
+    assert feed.since(0, "02:00:00:00:00:dd") == ([], 3)
+    assert len(feed.since(0)[0]) == 3
+
+
 def test_packets_per_second():
     feed = LiveFeed()
     now = 1_000_000

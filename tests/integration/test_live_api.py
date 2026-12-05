@@ -75,6 +75,19 @@ def test_watch_only_capture(admin_api, live):
     assert admin_api.get("/api/live").json()["mode"] == "off"
 
 
+def test_packets_of_one_device(admin_api, live):
+    feed, _ = live
+    feed.add(packet(), "protect")
+    feed.add(packet(mac=PHONE), "protect")
+    feed.add(packet(), "protect")
+
+    body = admin_api.get(f"/api/live?mac={PHONE.lower()}").json()
+    assert [item["source_mac"] for item in body["packets"]] == [PHONE]
+    assert body["last"] == 3
+    assert len(admin_api.get("/api/live").json()["packets"]) == 3
+    assert admin_api.get("/api/live?mac=02:00:00:00:00:99").json()["packets"] == []
+
+
 def test_watch_errors(admin_api, live, monkeypatch):
     monkeypatch.setattr(monitoring, "open_capture", Mock(side_effect=OSError("no device")))
     response = admin_api.post("/api/live/watch")
