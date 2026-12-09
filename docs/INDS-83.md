@@ -1,9 +1,9 @@
 # INDS-83 - Incident context for AI analysis
 
-Before an incident goes to DeepSeek, INDS turns it into one clean JSON object
+Before an incident goes to DeepSeek, INDS turns it into a structured JSON object
 with `build_context(session, incident)` in `backend/services/ai_context.py`.
-The same object is saved in `ai_analyses.input_summary_json`, so we can always
-see exactly what was sent.
+The same object is saved in `ai_analyses.input_summary_json` for inspection.
+A stored input does not establish that the request reached DeepSeek.
 
 ## What is in the context
 
@@ -17,12 +17,15 @@ see exactly what was sent.
   last finding, and its usual traffic per minute over the 24 hours before
 - `previous_incidents`: the last 5 older incidents of the same device
 
-No packets are sent, only aggregated values.
+The request includes incident evidence and aggregate traffic counts. It contains no raw packets or payloads.
 
 ## Private data
 
-IP addresses, MAC addresses and hostnames never leave INDS (FR-41). Every field
-ending in `_ip` or `_mac` is replaced by a reference:
+INDS pseudonymizes incident addresses and evidence before sending the summary.
+The evidence cleaner recursively visits nested dictionaries, including
+`evidence.latest_finding`. It replaces values under keys ending in `_ip` or `_mac`
+and removes those suffixes. It omits scalar `hostname` fields in the dictionaries
+it visits. Address references use the following labels:
 
 | Address | Sent as |
 |---|---|
@@ -37,9 +40,15 @@ For example ARP spoofing evidence `sender_ip`, `expected_mac` and `claimed_mac`
 become `sender`, `expected` and `claimed`, so the AI still sees which device
 claims the address of which device.
 
+The cleaner does not visit lists or scan arbitrary strings for identifiers.
+Values under unrecognized keys can pass through unchanged. Future rules that
+put addresses in lists or free text need explicit handling before that evidence
+is shared. Stable device references, timestamps, vendor names and other
+contextual details remain in the summary, so this is pseudonymization.
+
 ## Tests
 
 `tests/integration/test_ai_context.py` covers port scan, ARP spoofing and
 traffic spike incidents, incidents without a device, previous incidents and
-every kind of address, and checks that no IP, MAC or hostname appears in the
-context.
+address labels. It checks pseudonymization for supported fields, including a
+nested latest finding.

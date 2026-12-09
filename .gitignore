@@ -24,8 +24,30 @@ build/
 
 # Environment variables
 .env
-.env.local
-.env.*.local
+.env.*
+*.env
+*.env.*
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+!.env.example
+!.env.*.example
+!*.env.example
+!*.env.*.example
+!.env.template
+!.env.*.template
+!*.env.template
+!*.env.*.template
+
+# Local packet captures
+*.pcap
+*.pcap.*
+*.pcapng
+*.pcapng.*
+*.cap
+*.cap.*
 
 # IDE/editor settings
 .vscode/

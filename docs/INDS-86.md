@@ -9,8 +9,7 @@ dashboard can show the network live, like Wireshark
 Only header summaries of the last 500 packets: number, time, source and
 destination MAC, IP and port, protocol, TCP flags, length and a short info
 text (for example `51000 → 22 [SYN]` or `Who has 192.168.50.1? Tell
-192.168.50.66`). Payloads are never read. Nothing is written to the database
-and everything is lost when the service restarts. The number of packets per
+192.168.50.66`). The live feed stores no packet payloads or packet rows in SQLite. The packet buffer is lost when the service restarts. The number of packets per
 second is kept for the last 60 seconds.
 
 ## Two modes
@@ -22,9 +21,8 @@ second is kept for the last 60 seconds.
 | `off` | monitoring is OFF and no live view | nothing is captured |
 
 The watch-only capture stops when nobody asked for packets for 2 minutes,
-after 10 minutes, when the administrator stops it, and when monitoring is
-turned ON. Monitoring always comes first: an error in the live view never
-stops detection.
+after 10 minutes total, when the administrator stops it, or when monitoring is
+turned ON. It does not resume after service restart.
 
 ## Marks
 
@@ -32,9 +30,10 @@ Only packets captured while INDS is ON get marks:
 
 - `incident_id`: the source device has an open incident in the current
   monitoring run.
-- `dropped`: the source device has an active block on the gateway and the
-  packet arrived after the block was applied. The Pi still sees these packets
-  on `eth1`, the firewall drops them before they reach the internet.
+- The API field named dropped marks a match against a currently active block
+  for the packet source MAC, with a capture time at or after the recorded block
+  application time. The UI shows **Block match**. The API does not observe
+  individual firewall verdicts.
 
 ## API (administrator only)
 
@@ -45,6 +44,15 @@ Only packets captured while INDS is ON get marks:
 - `POST /api/live/watch`: start the watch-only capture. 409 when INDS is ON,
   503 without `INDS_MONITOR_INTERFACE` or when the capture cannot be opened.
 - `DELETE /api/live/watch`: stop it.
+
+The optional mac query parameter filters rows by source or destination MAC.
+The device view uses this filter. Uvicorn or proxy access logs can record the
+request URL, including device MACs. Treat those logs as sensitive and restrict
+access, redact query strings, or disable access logging as appropriate.
+
+Each poll returns at most the newest 200 matching rows and advances to the
+current feed cursor. Busy intervals or delayed polling can skip packet rows.
+The global 60-second packet-rate series is counted separately at capture time.
 
 ## Tests
 

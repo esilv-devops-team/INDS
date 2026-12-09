@@ -81,14 +81,14 @@ export default function DeviceLive({ mac }) {
 
       {live.mode === 'off' ? (
         <p className="muted">
-          Nothing is captured while INDS is off. Turn monitoring on, or start a watch on the <Link to="/live">Live Network</Link> page.
+          No capture is running. Turn monitoring on, or start a watch on the <Link to="/live">Live Network</Link> page.
         </p>
       ) : (
         <>
           <div className="device-metrics">
-            <StatCard label="Download now" value={formatRate(average(points, 'download'))} note="average of the last 5 seconds" />
-            <StatCard label="Upload now" value={formatRate(average(points, 'upload'))} note="average of the last 5 seconds" />
-            <StatCard label="Packets in the last 60 s" value={recent.length} note="sent and received" />
+            <StatCard label="Sampled download" value={formatRate(average(points, 'download'))} note="average of the last 5 seconds" />
+            <StatCard label="Sampled upload" value={formatRate(average(points, 'upload'))} note="average of the last 5 seconds" />
+            <StatCard label="Packets shown (last 60 s)" value={recent.length} note="sent and received" />
           </div>
 
           <div className="device-chart">
@@ -130,7 +130,7 @@ export default function DeviceLive({ mac }) {
                       <td>{packet.protocol}</td>
                       <td>{packet.length}</td>
                       <td>
-                        {packet.dropped && <span className="tag dropped">DROPPED</span>}
+                        {packet.dropped && <span className="tag dropped">BLOCK MATCH</span>}
                         {packet.incident_id && <span className="tag incident">#{packet.incident_id}</span>}
                         {packet.info}
                       </td>

@@ -56,7 +56,7 @@ function ModeBanner({ mode, secondsLeft, busy, onWatch, onStop }) {
     return (
       <div className="live-mode protect">
         <b>INDS is ON</b>
-        <span>Every packet goes through detection. Attacks become incidents, the AI analyses them and approved blocks drop the traffic.</span>
+        <span>Captured traffic feeds local detection. DeepSeek analysis and gateway enforcement depend on their configuration.</span>
       </div>
     )
   }
@@ -102,7 +102,7 @@ function PacketDetails({ packet }) {
         {packet.mode === 'watch' && 'not inspected, INDS was off'}
         {packet.mode === 'protect' && !packet.incident_id && 'inspected, no incident for this device'}
         {packet.incident_id && <>source has <Link to={'/incidents/' + packet.incident_id}>incident #{packet.incident_id}</Link></>}
-        {packet.dropped && ', dropped by the gateway firewall'}
+        {packet.dropped && ', matched an active block'}
       </div>
     </div>
   )
@@ -247,7 +247,7 @@ export default function LiveNetwork() {
         <StatCard label="Packets per second" value={rate} note={live.interface ? 'on ' + live.interface : 'no interface set'} />
         <StatCard label="Packets in view" value={live.packets.length} note={'last ' + KEEP + ' kept'} />
         <StatCard label="From devices with an incident" value={flagged} color={flagged ? 'var(--high)' : undefined} />
-        <StatCard label="Dropped by INDS" value={dropped} color={dropped ? 'var(--critical)' : undefined} />
+        <StatCard label="Packets matching active blocks" value={dropped} color={dropped ? 'var(--critical)' : undefined} />
       </div>
 
       <div className="live-layout">
@@ -295,7 +295,7 @@ export default function LiveNetwork() {
                     <td>{packet.protocol}</td>
                     <td>{packet.length}</td>
                     <td>
-                      {packet.dropped && <span className="tag dropped">DROPPED</span>}
+                      {packet.dropped && <span className="tag dropped">BLOCK MATCH</span>}
                       {packet.incident_id && <span className="tag incident">#{packet.incident_id}</span>}
                       {packet.info}
                     </td>
