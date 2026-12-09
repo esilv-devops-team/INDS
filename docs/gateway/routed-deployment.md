@@ -1,8 +1,13 @@
 # Routed Raspberry Pi deployment plan
 
-Status: local implementation and mocked firewall tests. Review the commands below
-before running them on the Pi. The existing NetworkManager, dnsmasq, SSH, routing,
-and `inds_nat`/`inds_filter` configuration stays in place.
+The [hardware baseline](../INDS_Hardware_Network_Setup_Report.docx) records
+routed forwarding, guest DHCP, NAT and manual discovery. This guide adds the
+application rollout and acceptance procedure. The Pi owns the guest subnet and
+routes/NATs outbound traffic. In the [inline bridge](setup.md), the upstream
+router still supplies guest DHCP and routing.
+
+Review the commands before running them on the Pi. Keep the existing
+NetworkManager, dnsmasq, SSH, routing, and `inds_nat`/`inds_filter` configuration.
 
 ## 1. Read-only preflight
 

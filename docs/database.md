@@ -128,18 +128,17 @@ tests verify its enforcement directly. The related reflection warnings are expec
 
 - Explicit human approval initially; local administrator accounts, no role/policy tables.
 - AI results are advisory and never overwrite incident scores automatically.
-- Monitoring starts OFF after restart; future coordination must reconcile interrupted runs.
+- Fresh installations start OFF. Startup reconciles interrupted runs and managed blocks, then restores monitoring if the persisted preference is ON.
 - Internal testing OFF preserves connectivity and history, but removes INDS-managed restrictions.
 - Re-enabling monitoring does not automatically reactivate old approvals; reconcile recorded removal state.
 - Expiry/removal must run independently of monitoring. An uncertain executor result is `unknown`, not automatically retried.
 - Rate limits are in kilobits/second, applied separately to upload and download.
 - Target 60-second traffic windows with seven-day retention; retain incident/AI/audit history for 90 days, except records needed by active actions.
 
-These are design defaults, not implemented runtime jobs. Authentication, retention,
-collection, restart reconciliation, approval endpoints, and command execution are
-outside this database change. No accounts are seeded. Cross-record checks (an AI
-analysis belongs to the response's incident, current target ownership, active
-administrator authorization) belong in future service transactions.
+Retention periods and rate limits above are design targets. No administrator
+account is seeded. The application handles authentication, collection, startup
+reconciliation, approval and response execution. See the [workflow](workflow.md)
+for the current operating behavior.
 
 All stored datetimes represent **UTC without timezone information**; normalize
 external timestamps first. SQLAlchemy supplies timestamp/evidence defaults;

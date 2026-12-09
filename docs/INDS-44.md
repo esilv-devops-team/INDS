@@ -17,9 +17,10 @@ Use an administrator session for these API calls:
 - `POST /api/system/monitoring/stop`
 - `GET /api/system/status`
 
-Capture failures close the run and appear in the overview. A backend restart
-closes interrupted runs and starts in OFF. The dashboard control belongs to
-INDS-54.
+Capture failures close the run and appear in the overview. This story describes
+the initial lifecycle. The current backend restores the persisted monitoring
+preference after startup reconciliation. See the [current workflow](workflow.md)
+for restart and watch-only behavior.
 
 For Pi validation, start monitoring with a guest connected, generate ordinary
 traffic, and check the device and traffic totals in the dashboard. Stop
